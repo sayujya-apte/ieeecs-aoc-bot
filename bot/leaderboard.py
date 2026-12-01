@@ -9,6 +9,7 @@ from bot.config import (
     CACHE_FILE,
 )
 
+# GETs leaderboard from AoC API
 async def fetch_leaderboard() -> dict:
     if not AOC_SESSION or not LEADERBOARD_URL:
         raise ValueError(
@@ -30,7 +31,7 @@ async def fetch_leaderboard() -> dict:
             response.raise_for_status()
             return await response.json()
 
-
+# Formats the leaderboard
 def format_standings_message(data: dict) -> str:
     members = list(data.get("members", {}).values())
 
@@ -83,8 +84,9 @@ def format_standings_message(data: dict) -> str:
 
     table = "```\n" + "\n".join(lines) + "\n```"
 
-    return f"**🎄 IEEE-CS Advent of Code Leaderboard 🎄**\n{table}"
+    return f"{table}\n⠀ "
 
+# Loads cached leaderboard
 def load_cached_leaderboard() -> dict | None:
     if not os.path.exists(CACHE_FILE):
         return None
@@ -92,6 +94,7 @@ def load_cached_leaderboard() -> dict | None:
     with open(CACHE_FILE, "r", encoding="utf-8") as file:
         return json.load(file)
 
+# Saves leaderboard cache
 def cache_leaderboard(data: dict) -> None:
     with open(CACHE_FILE, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
